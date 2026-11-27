@@ -250,7 +250,11 @@ $("board").addEventListener("click", ev => {
   const row = ev.target.closest("tr.row"); if (!row) return;
   S.selected = row.dataset.d; trace = []; renderBoard(); renderDetail();
 });
-function frame() { drawMap(); drawTrace(); drawPChart(); requestAnimationFrame(frame); }
+function frame() {
+  try { drawMap(); drawTrace(); drawPChart(); }
+  catch (err) { console.error("draw failed", err); }
+  requestAnimationFrame(frame);
+}
 setInterval(() => { ensureSelected(); renderBoard(); renderDetail(); renderHeader(); renderPred(); }, 250);
 setInterval(() => { $("rate").textContent = `${msgs} msg/s, ${evs} events/s`; msgs = evs = 0; }, 1000);
 addEventListener("resize", () => { fitCanvas(mapCv); fitCanvas(traceCv); fitCanvas(pchartCv);});

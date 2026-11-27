@@ -16,12 +16,12 @@ def _rows(df):
 
 def car_events(data_dir):
     path = os.path.join(data_dir, "telemetry.csv.gz")
-    if not os.path.exists(path):          # races fetched with fetch_summary.py have no car telemetry
+    if not os.path.exists(path):
         return
-    for r in _rows(pd.read_csv(path)):
+    df = pd.read_csv(path).sort_values("t", kind="stable")
+    for r in _rows(df):
         r["type"] = "car"
         yield r
-
 
 def lap_events(data_dir):
     with open(os.path.join(data_dir, "session.json")) as f:
@@ -39,7 +39,8 @@ def table_events(data_dir, filename, kind):
     path = os.path.join(data_dir, filename)
     if not os.path.exists(path):
         return
-    for r in _rows(pd.read_csv(path)):
+    df = pd.read_csv(path).sort_values("t", kind="stable")
+    for r in _rows(df):
         r["type"] = kind
         yield r
 
