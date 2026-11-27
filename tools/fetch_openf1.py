@@ -148,6 +148,7 @@ def main():
     sk = sess["session_key"]
     start = pd.to_datetime(sess["date_start"], utc=True)
     end = pd.to_datetime(sess["date_end"], utc=True)
+    end = max(end, start + pd.Timedelta(hours=3, minutes=15))
     print(f"Found: {year} {circuit} race, session_key {sk}, {start} -> {end}")
 
     drivers = pd.DataFrame(get_json("drivers", q(session_key=sk)))
@@ -157,6 +158,9 @@ def main():
     print(f"{len(drivers)} drivers")
 
     laps = build_laps(get_json("laps", q(session_key=sk)), get_json("stints", q(session_key=sk)), acronyms)
+    lap_end = (pd.to_datetime(laps["date_start"], utc=True, format="ISO8601")
+           + pd.to_timedelta(laps["lap_duration"], unit="s")).max()
+    end = min(end, lap_end + pd.Timedelta(minutes=2))
     laps.to_csv(os.path.join(out_dir, "laps.csv"), index=False)
     print(f"{len(laps)} laps")
 
